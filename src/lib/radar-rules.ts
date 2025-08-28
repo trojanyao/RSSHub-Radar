@@ -1,4 +1,4 @@
-export const defaultRules = {
+const rules = {
   "81.cn": {
     _name: "中国军网",
     "81rc": [
@@ -29740,3 +29740,43 @@ export const defaultRules = {
     ],
   },
 }
+
+// 生成共享规则的函数
+function createSharedRules(domain) {
+  return [
+    {
+      title: `CA 集团网站`,
+      docs: "https://docs.rsshub.app/",
+      // source: "/works/list/release",
+      source: ["/*"],
+      target: (params, url) => {
+        // 从完整URL中提取域名后的路径部分
+        const path = new URL(url).pathname
+        const route = `/outvision-group/${domain}${path?.replaceAll("/", "_")}`
+
+        return route
+      },
+    },
+  ]
+}
+
+// 多个域名使用同一套规则生成逻辑
+const domains = [
+  "attackers.net",
+  "honnaka.jp",
+  "ideapocket.com",
+  "madonna-av.com",
+  "moodyz.com",
+  "premium-beauty.com",
+  "s1s1s1.com",
+  "tameikegoro.jp",
+]
+
+domains.forEach((domain, index) => {
+  rules[domain] = {
+    _name: domain?.split(".")?.[0],
+    ".": createSharedRules(domain),
+  }
+})
+
+export const defaultRules = rules
