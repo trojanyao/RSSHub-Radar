@@ -29805,4 +29805,32 @@ domains.forEach((domain, index) => {
   }
 })
 
+const fanzaFloors = new Set(["av", "amateur", "anime", "cinema"])
+const fanzaFilters = ["label", "maker", "actress", "series", "genre"]
+
+rules["dmm.co.jp"] = {
+  _name: "FANZA",
+  video: [
+    {
+      title: "当前页面订阅",
+      docs: "https://docs.rsshub.app/",
+      source: ["/:floor/list/", "/:floor/list", "/:floor/", "/:floor"],
+      target: (params, url) => {
+        const floor = params.floor?.toLowerCase()
+        if (!floor || !fanzaFloors.has(floor)) {
+          return ""
+        }
+        const searchParams = new URL(url).searchParams
+        for (const filter of fanzaFilters) {
+          const id = searchParams.get(filter)
+          if (id && /^\d+$/.test(id)) {
+            return `/fanza/${floor}/${filter}/${id}`
+          }
+        }
+        return `/fanza/${floor}`
+      },
+    },
+  ],
+}
+
 export const defaultRules = rules
