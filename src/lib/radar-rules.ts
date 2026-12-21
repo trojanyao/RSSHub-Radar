@@ -13309,6 +13309,15 @@ const rules = {
         source: "/uncensored/search/:keyword",
         target: "/javbus/uncensored/search/:keyword",
       },
+      {
+        title: "论坛 - 用户发帖",
+        docs: "https://docs.rsshub.app/routes/multimedia#javbus",
+        source: ["/forum/home.php", "/forum/space-uid-:uid.html"],
+        target: (params, url) => {
+          const uid = params.uid || new URL(url).searchParams.get("uid")
+          return uid && /^\d+$/.test(uid) ? `/javbus/forum/user/${uid}` : ""
+        },
+      },
     ],
   },
   "javsee.club": {
@@ -13397,6 +13406,15 @@ const rules = {
         docs: "https://docs.rsshub.app/routes/multimedia#javbus",
         source: "/uncensored/search/:keyword",
         target: "/javbus/uncensored/search/:keyword",
+      },
+      {
+        title: "论坛 - 用户发帖",
+        docs: "https://docs.rsshub.app/routes/multimedia#javbus",
+        source: ["/forum/home.php", "/forum/space-uid-:uid.html"],
+        target: (params, url) => {
+          const uid = params.uid || new URL(url).searchParams.get("uid")
+          return uid && /^\d+$/.test(uid) ? `/javbus/forum/user/${uid}` : ""
+        },
       },
     ],
   },
@@ -13487,6 +13505,15 @@ const rules = {
         source: "/uncensored/search/:keyword",
         target: "/javbus/uncensored/search/:keyword",
       },
+      {
+        title: "论坛 - 用户发帖",
+        docs: "https://docs.rsshub.app/routes/multimedia#javbus",
+        source: ["/forum/home.php", "/forum/space-uid-:uid.html"],
+        target: (params, url) => {
+          const uid = params.uid || new URL(url).searchParams.get("uid")
+          return uid && /^\d+$/.test(uid) ? `/javbus/forum/user/${uid}` : ""
+        },
+      },
     ],
   },
   "javsee.work": {
@@ -13575,6 +13602,15 @@ const rules = {
         docs: "https://docs.rsshub.app/routes/multimedia#javbus",
         source: "/uncensored/search/:keyword",
         target: "/javbus/uncensored/search/:keyword",
+      },
+      {
+        title: "论坛 - 用户发帖",
+        docs: "https://docs.rsshub.app/routes/multimedia#javbus",
+        source: ["/forum/home.php", "/forum/space-uid-:uid.html"],
+        target: (params, url) => {
+          const uid = params.uid || new URL(url).searchParams.get("uid")
+          return uid && /^\d+$/.test(uid) ? `/javbus/forum/user/${uid}` : ""
+        },
       },
     ],
   },
@@ -13665,6 +13701,15 @@ const rules = {
         source: "/uncensored/search/:keyword",
         target: "/javbus/uncensored/search/:keyword",
       },
+      {
+        title: "论坛 - 用户发帖",
+        docs: "https://docs.rsshub.app/routes/multimedia#javbus",
+        source: ["/forum/home.php", "/forum/space-uid-:uid.html"],
+        target: (params, url) => {
+          const uid = params.uid || new URL(url).searchParams.get("uid")
+          return uid && /^\d+$/.test(uid) ? `/javbus/forum/user/${uid}` : ""
+        },
+      },
     ],
   },
   "seejav.bid": {
@@ -13753,6 +13798,15 @@ const rules = {
         docs: "https://docs.rsshub.app/routes/multimedia#javbus",
         source: "/uncensored/search/:keyword",
         target: "/javbus/uncensored/search/:keyword",
+      },
+      {
+        title: "论坛 - 用户发帖",
+        docs: "https://docs.rsshub.app/routes/multimedia#javbus",
+        source: ["/forum/home.php", "/forum/space-uid-:uid.html"],
+        target: (params, url) => {
+          const uid = params.uid || new URL(url).searchParams.get("uid")
+          return uid && /^\d+$/.test(uid) ? `/javbus/forum/user/${uid}` : ""
+        },
       },
     ],
   },
@@ -13843,6 +13897,15 @@ const rules = {
         source: "/uncensored/search/:keyword",
         target: "/javbus/uncensored/search/:keyword",
       },
+      {
+        title: "论坛 - 用户发帖",
+        docs: "https://docs.rsshub.app/routes/multimedia#javbus",
+        source: ["/forum/home.php", "/forum/space-uid-:uid.html"],
+        target: (params, url) => {
+          const uid = params.uid || new URL(url).searchParams.get("uid")
+          return uid && /^\d+$/.test(uid) ? `/javbus/forum/user/${uid}` : ""
+        },
+      },
     ],
   },
   "seejav.cloud": {
@@ -13931,6 +13994,15 @@ const rules = {
         docs: "https://docs.rsshub.app/routes/multimedia#javbus",
         source: "/uncensored/search/:keyword",
         target: "/javbus/uncensored/search/:keyword",
+      },
+      {
+        title: "论坛 - 用户发帖",
+        docs: "https://docs.rsshub.app/routes/multimedia#javbus",
+        source: ["/forum/home.php", "/forum/space-uid-:uid.html"],
+        target: (params, url) => {
+          const uid = params.uid || new URL(url).searchParams.get("uid")
+          return uid && /^\d+$/.test(uid) ? `/javbus/forum/user/${uid}` : ""
+        },
       },
     ],
   },
@@ -14021,6 +14093,15 @@ const rules = {
         source: "/uncensored/search/:keyword",
         target: "/javbus/uncensored/search/:keyword",
       },
+      {
+        title: "论坛 - 用户发帖",
+        docs: "https://docs.rsshub.app/routes/multimedia#javbus",
+        source: ["/forum/home.php", "/forum/space-uid-:uid.html"],
+        target: (params, url) => {
+          const uid = params.uid || new URL(url).searchParams.get("uid")
+          return uid && /^\d+$/.test(uid) ? `/javbus/forum/user/${uid}` : ""
+        },
+      },
     ],
   },
   "seejav.men": {
@@ -14110,6 +14191,15 @@ const rules = {
         source: "/uncensored/search/:keyword",
         target: "/javbus/uncensored/search/:keyword",
       },
+      {
+        title: "论坛 - 用户发帖",
+        docs: "https://docs.rsshub.app/routes/multimedia#javbus",
+        source: ["/forum/home.php", "/forum/space-uid-:uid.html"],
+        target: (params, url) => {
+          const uid = params.uid || new URL(url).searchParams.get("uid")
+          return uid && /^\d+$/.test(uid) ? `/javbus/forum/user/${uid}` : ""
+        },
+      },
     ],
   },
   "seejav.pw": {
@@ -14198,6 +14288,15 @@ const rules = {
         docs: "https://docs.rsshub.app/routes/multimedia#javbus",
         source: "/uncensored/search/:keyword",
         target: "/javbus/uncensored/search/:keyword",
+      },
+      {
+        title: "论坛 - 用户发帖",
+        docs: "https://docs.rsshub.app/routes/multimedia#javbus",
+        source: ["/forum/home.php", "/forum/space-uid-:uid.html"],
+        target: (params, url) => {
+          const uid = params.uid || new URL(url).searchParams.get("uid")
+          return uid && /^\d+$/.test(uid) ? `/javbus/forum/user/${uid}` : ""
+        },
       },
     ],
   },
