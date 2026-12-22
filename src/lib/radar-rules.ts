@@ -29932,4 +29932,64 @@ rules["dmm.co.jp"] = {
   ],
 }
 
+rules["caribbeancom.com"] = {
+  _name: "カリビアンコム (Caribbeancom)",
+  www: [
+    {
+      title: "最新作品",
+      docs: "https://docs.rsshub.app/routes/multimedia#caribbeancom",
+      source: ["/", "/index2.htm"],
+      target: "/caribbeancom/movies",
+    },
+    {
+      title: "分类作品",
+      docs: "https://docs.rsshub.app/routes/multimedia#caribbeancom",
+      source: "/listpages/:category",
+      target: (params) => {
+        const category = params.category?.replace(/\d+\.html?$/i, "")
+        return category && /^[\w-]+$/.test(category)
+          ? `/caribbeancom/movies/${category}`
+          : ""
+      },
+    },
+    {
+      title: "女优作品",
+      docs: "https://docs.rsshub.app/routes/multimedia#caribbeancom",
+      source: ["/search_act/:id/*", "/search_act/:id"],
+      target: (params) =>
+        params.id && /^\d+$/.test(params.id)
+          ? `/caribbeancom/actor/${params.id}`
+          : "",
+    },
+  ],
+  en: [
+    {
+      title: "最新作品",
+      docs: "https://docs.rsshub.app/routes/multimedia#caribbeancom",
+      source: ["/", "/eng/index.html", "/eng/index2.htm"],
+      target: "/caribbeancom/movies",
+    },
+    {
+      title: "分类作品",
+      docs: "https://docs.rsshub.app/routes/multimedia#caribbeancom",
+      source: "/eng/listpages/:category",
+      target: (params) => {
+        const category = params.category?.replace(/\d+\.html?$/i, "")
+        return category && /^[\w-]+$/.test(category)
+          ? `/caribbeancom/movies/${category}`
+          : ""
+      },
+    },
+    {
+      title: "女优作品",
+      docs: "https://docs.rsshub.app/routes/multimedia#caribbeancom",
+      source: ["/eng/search_act/:id/*", "/eng/search_act/:id"],
+      target: (params) =>
+        params.id && /^\d+$/.test(params.id)
+          ? `/caribbeancom/actor/${params.id}`
+          : "",
+    },
+  ],
+}
+
 export const defaultRules = rules
