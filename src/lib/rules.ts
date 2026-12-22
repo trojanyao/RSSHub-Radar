@@ -15,11 +15,39 @@ export function parseRules(rules: string, forceJSON?: boolean) {
       } catch (error) {}
     }
   }
-  return _.mergeWith(defaultRules, incomeRules, (objValue, srcValue) => {
+  return _.mergeWith({}, defaultRules, incomeRules, (objValue, srcValue) => {
     if (_.isFunction(srcValue)) {
       return srcValue
     } else if (_.isFunction(objValue)) {
       return objValue
+    } else if (Array.isArray(objValue) && Array.isArray(srcValue)) {
+      if (
+        objValue.some(
+          (item) => item && typeof item === "object" && "source" in item,
+        )
+      ) {
+        const merged = [...objValue]
+        const existingKeys = new Set(
+          objValue.map((item) =>
+            JSON.stringify([
+              item?.source,
+              typeof item?.target === "string" ? item.target : null,
+            ]),
+          ),
+        )
+        for (const item of srcValue) {
+          const key = JSON.stringify([
+            item?.source,
+            typeof item?.target === "string" ? item.target : null,
+          ])
+          if (!existingKeys.has(key)) {
+            existingKeys.add(key)
+            merged.push(item)
+          }
+        }
+        return merged
+      }
+      return srcValue
     }
   }) as Rules
 }
