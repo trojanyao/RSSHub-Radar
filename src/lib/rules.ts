@@ -26,20 +26,25 @@ export function parseRules(rules: string, forceJSON?: boolean) {
           (item) => item && typeof item === "object" && "source" in item,
         )
       ) {
-        const merged = [...objValue]
-        const existingKeys = new Set(
-          objValue.map((item) =>
-            JSON.stringify([
-              item?.source,
-              typeof item?.target === "string" ? item.target : null,
-            ]),
-          ),
-        )
-        for (const item of srcValue) {
-          const key = JSON.stringify([
-            item?.source,
+        const normalizeRuleKey = (item) => {
+          const sources = (
+            Array.isArray(item?.source)
+              ? item.source
+              : typeof item?.source === "string"
+                ? [item.source]
+                : []
+          ).map((s) =>
+            typeof s === "string" && s.length > 1 ? s.replace(/\/$/, "") : s,
+          )
+          return JSON.stringify([
+            sources,
             typeof item?.target === "string" ? item.target : null,
           ])
+        }
+        const merged = [...objValue]
+        const existingKeys = new Set(objValue.map(normalizeRuleKey))
+        for (const item of srcValue) {
+          const key = normalizeRuleKey(item)
           if (!existingKeys.has(key)) {
             existingKeys.add(key)
             merged.push(item)

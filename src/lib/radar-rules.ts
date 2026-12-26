@@ -29913,7 +29913,7 @@ rules["dmm.co.jp"] = {
     {
       title: "当前页面订阅",
       docs: "https://docs.rsshub.app/",
-      source: ["/:floor/list/", "/:floor/list", "/:floor/", "/:floor"],
+      source: ["/:floor/list", "/:floor"],
       target: (params, url) => {
         const floor = params.floor?.toLowerCase()
         if (!floor || !fanzaFloors.has(floor)) {
@@ -29944,7 +29944,7 @@ rules["caribbeancom.com"] = {
     {
       title: "分类作品",
       docs: "https://docs.rsshub.app/routes/multimedia#caribbeancom",
-      source: "/listpages/:category",
+      source: ["/listpages/:category"],
       target: (params) => {
         const category = params.category?.replace(/\d+\.html?$/i, "")
         return category && /^[\w-]+$/.test(category)
@@ -29972,7 +29972,7 @@ rules["caribbeancom.com"] = {
     {
       title: "分类作品",
       docs: "https://docs.rsshub.app/routes/multimedia#caribbeancom",
-      source: "/eng/listpages/:category",
+      source: ["/eng/listpages/:category"],
       target: (params) => {
         const category = params.category?.replace(/\d+\.html?$/i, "")
         return category && /^[\w-]+$/.test(category)
@@ -29988,6 +29988,667 @@ rules["caribbeancom.com"] = {
         params.id && /^\d+$/.test(params.id)
           ? `/caribbeancom/actor/${params.id}`
           : "",
+    },
+  ],
+}
+
+function decodeShiftJisQueryParam(rawSearch: string, key: string): string {
+  const match = rawSearch.match(new RegExp(`(?:^|[?&])${key}=([^&]*)`))
+  if (!match?.[1]) {
+    return ""
+  }
+  const raw = match[1].replace(/\+/g, " ")
+  const bytes: number[] = []
+  for (let i = 0; i < raw.length; i++) {
+    if (raw[i] === "%" && /^[0-9a-fA-F]{2}$/.test(raw.slice(i + 1, i + 3))) {
+      bytes.push(Number.parseInt(raw.slice(i + 1, i + 3), 16))
+      i += 2
+    } else {
+      bytes.push(raw.charCodeAt(i))
+    }
+  }
+  const uint8 = new Uint8Array(bytes)
+  try {
+    return new TextDecoder("utf-8", { fatal: true }).decode(uint8)
+  } catch {
+    try {
+      return new TextDecoder("shift_jis").decode(uint8)
+    } catch {
+      return ""
+    }
+  }
+}
+
+const tenMusumeRules = [
+  {
+    title: "最新作品",
+    docs: "https://docs.rsshub.app/routes/multimedia#10musume",
+    source: ["/", "/list"],
+    target: "/10musume/movies",
+  },
+]
+
+rules["10musume.com"] = {
+  _name: "天然むすめ",
+  www: tenMusumeRules,
+  en: tenMusumeRules,
+}
+
+const onePondoRules = [
+  {
+    title: "最新作品",
+    docs: "https://docs.rsshub.app/routes/multimedia#1pondo",
+    source: ["/"],
+    target: "/1pondo/movies",
+  },
+  {
+    title: "系列作品",
+    docs: "https://docs.rsshub.app/routes/multimedia#1pondo",
+    source: ["/list"],
+    target: (_params, url) => {
+      const s = new URL(url).searchParams.get("s")
+      return s && /^\d+$/.test(s) ? `/1pondo/series/${s}` : ""
+    },
+  },
+  {
+    title: "作品列表",
+    docs: "https://docs.rsshub.app/routes/multimedia#1pondo",
+    source: ["/list"],
+    target: (_params, url) => {
+      const sp = new URL(url).searchParams
+      if (sp.get("s")) {
+        return ""
+      }
+      const o = sp.get("o")
+      return o && ["newest", "weekly", "monthly"].includes(o)
+        ? `/1pondo/movies/${o}`
+        : "/1pondo/movies"
+    },
+  },
+]
+
+rules["1pondo.tv"] = {
+  _name: "一本道 (1pondo)",
+  www: onePondoRules,
+  en: onePondoRules,
+}
+
+rules["5kporn.com"] = {
+  _name: "5Kporn",
+  www: [
+    {
+      title: "最新作品",
+      docs: "https://docs.rsshub.app/routes/multimedia#5kporn",
+      source: ["/", "/episodes"],
+      target: "/5kporn/episodes",
+    },
+    {
+      title: "演员作品",
+      docs: "https://docs.rsshub.app/routes/multimedia#5kporn",
+      source: ["/models/:slug"],
+      target: "/5kporn/model/:slug",
+    },
+  ],
+}
+
+rules["alicejapan.co.jp"] = {
+  _name: "アリスJAPAN",
+  www: [
+    {
+      title: "最新作品",
+      docs: "https://docs.rsshub.app/routes/multimedia#alicejapan",
+      source: ["/", "/top.php"],
+      target: "/alicejapan/works",
+    },
+    {
+      title: "作品列表",
+      docs: "https://docs.rsshub.app/routes/multimedia#alicejapan",
+      source: ["/search_item.php"],
+      target: (_params, url) => {
+        const sp = new URL(url).searchParams
+        const dateWord = sp.get("date_word")
+        if (dateWord === "new_reserve") {
+          return "/alicejapan/works/reserve"
+        }
+        if (dateWord === "new_release") {
+          if (sp.has("filter_have_dvd")) {
+            return "/alicejapan/works/dvd"
+          }
+          if (sp.get("filter_have_vod") === "t") {
+            return "/alicejapan/works/release"
+          }
+          return "/alicejapan/works/all"
+        }
+        if (dateWord && /^\d{6}$/.test(dateWord)) {
+          return `/alicejapan/works/${dateWord}`
+        }
+        return "/alicejapan/works"
+      },
+    },
+  ],
+}
+
+const ayloBrands = [
+  {
+    id: "brazzers",
+    name: "Brazzers",
+    domain: "brazzers.com",
+    subdomain: "www",
+    listPath: "/videos",
+    actorPath: "/pornstar",
+    sitePath: "/site",
+  },
+  {
+    id: "bangbros",
+    name: "BangBros",
+    domain: "bangbros.com",
+    subdomain: ".",
+    listPath: "/videos",
+    actorPath: "/model",
+    sitePath: "/site",
+  },
+  {
+    id: "mofos",
+    name: "Mofos",
+    domain: "mofos.com",
+    subdomain: "www",
+    listPath: "/scenes",
+    actorPath: "/model",
+    sitePath: "/sites",
+  },
+  {
+    id: "realitykings",
+    name: "Reality Kings",
+    domain: "realitykings.com",
+    subdomain: "www",
+    listPath: "/scenes",
+    actorPath: "/model",
+    sitePath: "/sites",
+  },
+  {
+    id: "babes",
+    name: "Babes",
+    domain: "babes.com",
+    subdomain: "www",
+    listPath: "/scenes",
+    actorPath: "/model",
+    sitePath: "/sites",
+  },
+  {
+    id: "twistys",
+    name: "Twistys",
+    domain: "twistys.com",
+    subdomain: "www",
+    listPath: "/scenes",
+    actorPath: "/model",
+    sitePath: "/sites",
+  },
+  {
+    id: "digitalplayground",
+    name: "Digital Playground",
+    domain: "digitalplayground.com",
+    subdomain: "www",
+    listPath: "/scenes",
+    actorPath: "/model",
+    sitePath: "/sites",
+  },
+  {
+    id: "fakehub",
+    name: "FakeHub",
+    domain: "fakehub.com",
+    subdomain: "www",
+    listPath: "/scenes",
+    actorPath: "/modelprofile",
+    sitePath: "/sites",
+  },
+  {
+    id: "sexyhub",
+    name: "SexyHub",
+    domain: "sexyhub.com",
+    subdomain: "www",
+    listPath: "/scenes",
+    actorPath: "/modelprofile",
+    sitePath: "/sites",
+  },
+  {
+    id: "transangels",
+    name: "TransAngels",
+    domain: "transangels.com",
+    subdomain: "www",
+    listPath: "/scenes",
+    actorPath: "/model",
+    sitePath: "/sites",
+  },
+  {
+    id: "men",
+    name: "Men.com",
+    domain: "men.com",
+    subdomain: "www",
+    listPath: "/scenes",
+    actorPath: "/model",
+    sitePath: "/sites",
+  },
+  {
+    id: "seancody",
+    name: "Sean Cody",
+    domain: "seancody.com",
+    subdomain: "www",
+    listPath: "/scenes",
+    actorPath: "/model",
+    sitePath: "/sites",
+  },
+]
+
+ayloBrands.forEach((brand) => {
+  rules[brand.domain] = {
+    _name: brand.name,
+    [brand.subdomain]: [
+      {
+        title: "最新作品",
+        docs: "https://docs.rsshub.app/routes/multimedia#aylo",
+        source: ["/", brand.listPath],
+        target: `/aylo/${brand.id}/scenes`,
+      },
+      {
+        title: "演员作品",
+        docs: "https://docs.rsshub.app/routes/multimedia#aylo",
+        source: [`${brand.actorPath}/:id/:slug`, `${brand.actorPath}/:id`],
+        target: (params) =>
+          params.id && /^\d+$/.test(params.id)
+            ? `/aylo/${brand.id}/model/${params.id}`
+            : "",
+      },
+      {
+        title: "系列站点",
+        docs: "https://docs.rsshub.app/routes/multimedia#aylo",
+        source: [`${brand.sitePath}/:id/:slug`, `${brand.sitePath}/:id`],
+        target: `/aylo/${brand.id}/site/:id`,
+      },
+    ],
+  }
+})
+
+rules["bbcpie.com"] = {
+  _name: "BBC Pie",
+  ".": [
+    {
+      title: "最新作品",
+      docs: "https://docs.rsshub.app/routes/multimedia#bbcpie",
+      source: ["/"],
+      target: "/bbcpie/videos",
+    },
+    {
+      title: "高分作品",
+      docs: "https://docs.rsshub.app/routes/multimedia#bbcpie",
+      source: ["/top-rated"],
+      target: "/bbcpie/videos/top-rated",
+    },
+    {
+      title: "演员作品",
+      docs: "https://docs.rsshub.app/routes/multimedia#bbcpie",
+      source: ["/models/:slug"],
+      target: "/bbcpie/model/:slug",
+    },
+  ],
+}
+
+const choiWaruMakers = new Set([
+  "dandy",
+  "cosmos",
+  "yonaka",
+  "dekoboko",
+  "assmi",
+  "yuuyake",
+  "murikuri",
+  "sun",
+  "yariman",
+])
+
+rules["choi-waru.com"] = {
+  _name: "DANDY GROUP",
+  www: [
+    {
+      title: "全部品牌作品",
+      docs: "https://docs.rsshub.app/routes/multimedia#choi-waru",
+      source: ["/"],
+      target: "/choi-waru",
+    },
+    {
+      title: "品牌作品",
+      docs: "https://docs.rsshub.app/routes/multimedia#choi-waru",
+      source: ["/:maker"],
+      target: (params) =>
+        params.maker && choiWaruMakers.has(params.maker)
+          ? `/choi-waru/${params.maker}`
+          : "",
+    },
+  ],
+}
+
+rules["dahlia-av.jp"] = {
+  _name: "DAHLIA",
+  ".": [
+    {
+      title: "最新作品",
+      docs: "https://docs.rsshub.app/routes/multimedia#dahlia",
+      source: ["/", "/work"],
+      target: "/dahlia/works",
+    },
+    {
+      title: "女优作品",
+      docs: "https://docs.rsshub.app/routes/multimedia#dahlia",
+      source: ["/actress/:slug"],
+      target: "/dahlia/actress/:slug",
+    },
+  ],
+}
+
+rules["deeps.net"] = {
+  _name: "DEEP'S",
+  ".": [
+    {
+      title: "新作",
+      docs: "https://docs.rsshub.app/routes/multimedia#deeps",
+      source: ["/"],
+      target: "/deeps/works",
+    },
+  ],
+}
+
+rules["dorcelclub.com"] = {
+  _name: "DorcelClub",
+  www: [
+    {
+      title: "最新作品",
+      docs: "https://docs.rsshub.app/routes/multimedia#dorcelclub",
+      source: ["/", "/en", "/fr"],
+      target: "/dorcelclub/scenes",
+    },
+    {
+      title: "视频列表",
+      docs: "https://docs.rsshub.app/routes/multimedia#dorcelclub",
+      source: [
+        "/en/news-videos-x-marc-dorcel",
+        "/fr/nouvelles-videos-x-marc-dorcel",
+      ],
+      target: (_params, url) => {
+        const sorting = new URL(url).searchParams.get("sorting")
+        return sorting && /^[\w-]+$/.test(sorting)
+          ? `/dorcelclub/scenes/${sorting}`
+          : "/dorcelclub/scenes"
+      },
+    },
+    {
+      title: "演员作品",
+      docs: "https://docs.rsshub.app/routes/multimedia#dorcelclub",
+      source: [
+        "/en/pornstar/:slug",
+        "/fr/pornstar/:slug",
+        "/pornstar/:slug",
+      ],
+      target: "/dorcelclub/pornstar/:slug",
+    },
+  ],
+}
+
+rules["dorceltv.com"] = {
+  _name: "DorcelTV",
+  www: [
+    {
+      title: "最新视频",
+      docs: "https://docs.rsshub.app/routes/multimedia#dorceltv",
+      source: ["/", "/en", "/en/videos", "/videos", "/fr", "/fr/videos"],
+      target: "/dorceltv/videos",
+    },
+  ],
+}
+
+rules["faleno.jp"] = {
+  _name: "FALENO",
+  ".": [
+    {
+      title: "作品列表",
+      docs: "https://docs.rsshub.app/routes/multimedia#faleno",
+      source: ["/", "/top", "/top/work"],
+      target: "/faleno/works",
+    },
+    {
+      title: "女优作品",
+      docs: "https://docs.rsshub.app/routes/multimedia#faleno",
+      source: ["/top/actress/:id"],
+      target: "/faleno/actress/:id",
+    },
+  ],
+}
+
+const heyzoRules = [
+  {
+    title: "最新作品",
+    docs: "https://docs.rsshub.app/routes/multimedia#heyzo",
+    source: ["/"],
+    target: "/heyzo/movies",
+  },
+  {
+    title: "最新作品",
+    docs: "https://docs.rsshub.app/routes/multimedia#heyzo",
+    source: ["/listpages/:page"],
+    target: (params) =>
+      params.page && /^all_\d+(?:\.html?)?$/i.test(params.page)
+        ? "/heyzo/movies"
+        : "",
+  },
+  {
+    title: "女优作品",
+    docs: "https://docs.rsshub.app/routes/multimedia#heyzo",
+    source: ["/listpages/:page"],
+    target: (params) => {
+      const m = params.page?.match(/^actor_(\d+)_\d+(?:\.html?)?$/i)
+      return m ? `/heyzo/actor/${m[1]}` : ""
+    },
+  },
+  {
+    title: "分类作品",
+    docs: "https://docs.rsshub.app/routes/multimedia#heyzo",
+    source: ["/listpages/:page"],
+    target: (params) => {
+      const m = params.page?.match(/^category_(\d+)_\d+(?:\.html?)?$/i)
+      return m ? `/heyzo/category/${m[1]}` : ""
+    },
+  },
+]
+
+rules["heyzo.com"] = {
+  _name: "HEYZO",
+  www: heyzoRules,
+  en: heyzoRules,
+}
+
+rules["kanbi-av.com"] = {
+  _name: "KANBi",
+  www: [
+    {
+      title: "最新作品",
+      docs: "https://docs.rsshub.app/routes/multimedia#kanbi",
+      source: ["/"],
+      target: "/kanbi/list/all/on_sale",
+    },
+    {
+      title: "作品列表",
+      docs: "https://docs.rsshub.app/routes/multimedia#kanbi",
+      source: ["/list/:type/:id"],
+      target: "/kanbi/list/:type/:id",
+    },
+  ],
+}
+
+rules["mousouzoku-av.com"] = {
+  _name: "妄想族",
+  www: [
+    {
+      title: "最新作品",
+      docs: "https://docs.rsshub.app/routes/multimedia#mousouzoku",
+      source: ["/", "/top"],
+      target: "/mousouzoku/works/list/release",
+    },
+    {
+      title: "作品列表",
+      docs: "https://docs.rsshub.app/routes/multimedia#mousouzoku",
+      source: ["/works/list/:type/:id"],
+      target: "/mousouzoku/works/list/:type/:id?",
+    },
+  ],
+}
+
+const muramuraRules = [
+  {
+    title: "最新作品",
+    docs: "https://docs.rsshub.app/routes/multimedia#muramura",
+    source: ["/", "/list"],
+    target: "/muramura/movies",
+  },
+]
+
+rules["muramura.tv"] = {
+  _name: "ムラムラってくる素人",
+  www: muramuraRules,
+  en: muramuraRules,
+}
+
+rules["nagae-style.com"] = {
+  _name: "ながえSTYLE",
+  www: [
+    {
+      title: "最新作品",
+      docs: "https://docs.rsshub.app/routes/multimedia#nagae-style",
+      source: ["/", "/works"],
+      target: "/nagae-style/works",
+    },
+  ],
+}
+
+rules["naturalhigh.co.jp"] = {
+  _name: "NATURAL HIGH",
+  www: [
+    {
+      title: "最新作品",
+      docs: "https://docs.rsshub.app/routes/multimedia#naturalhigh",
+      source: ["/", "/all"],
+      target: "/naturalhigh/works",
+    },
+  ],
+}
+
+const pacopacomamaRules = [
+  {
+    title: "最新作品",
+    docs: "https://docs.rsshub.app/routes/multimedia#pacopacomama",
+    source: ["/", "/list"],
+    target: "/pacopacomama/movies",
+  },
+]
+
+rules["pacopacomama.com"] = {
+  _name: "パコパコママ",
+  www: pacopacomamaRules,
+  en: pacopacomamaRules,
+}
+
+rules["pornfidelity.com"] = {
+  _name: "PornFidelity",
+  www: [
+    {
+      title: "最新作品",
+      docs: "https://docs.rsshub.app/routes/multimedia#pornfidelity",
+      source: ["/", "/episodes"],
+      target: "/pornfidelity/episodes",
+    },
+    {
+      title: "演员作品",
+      docs: "https://docs.rsshub.app/routes/multimedia#pornfidelity",
+      source: ["/models/:slug"],
+      target: "/pornfidelity/model/:slug",
+    },
+  ],
+}
+
+rules["private.com"] = {
+  _name: "Private",
+  www: [
+    {
+      title: "最新作品",
+      docs: "https://docs.rsshub.app/routes/multimedia#private",
+      source: ["/", "/scenes"],
+      target: "/private/scenes",
+    },
+    {
+      title: "演员作品",
+      docs: "https://docs.rsshub.app/routes/multimedia#private",
+      source: ["/pornstar/:slug"],
+      target: "/private/pornstar/:slug",
+    },
+  ],
+}
+
+rules["rocket-inc.net"] = {
+  _name: "ROCKET",
+  ".": [
+    {
+      title: "作品列表",
+      docs: "https://docs.rsshub.app/routes/multimedia#rocket-inc",
+      source: ["/", "/works"],
+      target: "/rocket-inc/works",
+    },
+  ],
+}
+
+rules["switch1.jp"] = {
+  _name: "SWITCH",
+  ".": [
+    {
+      title: "作品列表",
+      docs: "https://docs.rsshub.app/routes/multimedia#switch1",
+      source: ["/", "/web"],
+      target: "/switch1/works",
+    },
+    {
+      title: "作品列表",
+      docs: "https://docs.rsshub.app/routes/multimedia#switch1",
+      source: ["/web/bbs/board.php"],
+      target: (_params, url) => {
+        const sp = new URL(url).searchParams
+        if (sp.get("bo_table") !== "works") {
+          return ""
+        }
+        const sca = sp.get("sca")?.trim()
+        const yearMatch = sca?.match(/^(\d{4})年?$/)
+        return yearMatch ? `/switch1/works/${yearMatch[1]}` : "/switch1/works"
+      },
+    },
+  ],
+}
+
+rules["waap.co.jp"] = {
+  _name: "WAAP ワープエンタテインメント",
+  www: [
+    {
+      title: "新作作品",
+      docs: "https://docs.rsshub.app/routes/multimedia#waap",
+      source: ["/", "/top.php"],
+      target: "/waap/works",
+    },
+    {
+      title: "作品筛选",
+      docs: "https://docs.rsshub.app/routes/multimedia#waap",
+      source: ["/work/search.php"],
+      target: (_params, url) => {
+        const urlObj = new URL(url)
+        const serch = urlObj.searchParams.get("serch")?.trim()
+        const tlname = decodeShiftJisQueryParam(urlObj.search, "tlname").trim()
+        if (serch && /^\d+$/.test(serch) && tlname) {
+          return `/waap/works/${serch}/${encodeURIComponent(tlname)}`
+        }
+        return "/waap/works"
+      },
     },
   ],
 }

@@ -161,6 +161,7 @@ export function getPageRSSHub(data: {
           })
         })
         const result: RSSData[] = []
+        const seenPaths = new Set<string>()
         Promise.all(
           recognized.map(
             (recog) =>
@@ -172,14 +173,17 @@ export function getPageRSSHub(data: {
                   html,
                   (parsed) => {
                     if (parsed) {
-                      result.push({
-                        title: formatBlank(
-                          rules[domain]._name ? "Current" : "",
-                          rule[recog.handler].title,
-                        ),
-                        url: "{rsshubDomain}" + parsed,
-                        path: parsed,
-                      })
+                      if (!seenPaths.has(parsed)) {
+                        seenPaths.add(parsed)
+                        result.push({
+                          title: formatBlank(
+                            rules[domain]._name ? "Current" : "",
+                            rule[recog.handler].title,
+                          ),
+                          url: "{rsshubDomain}" + parsed,
+                          path: parsed,
+                        })
+                      }
                     } else {
                       result.push({
                         title: formatBlank(
