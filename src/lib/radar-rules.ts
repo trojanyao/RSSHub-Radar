@@ -30052,16 +30052,17 @@ const onePondoRules = [
   {
     title: "最新作品",
     docs: "https://docs.rsshub.app/routes/multimedia#1pondo",
-    source: ["/"],
+    source: ["/", "/newmovie"],
     target: "/1pondo/movies",
   },
   {
     title: "系列作品",
     docs: "https://docs.rsshub.app/routes/multimedia#1pondo",
-    source: ["/list"],
+    source: ["/search", "/list"],
     target: (_params, url) => {
-      const s = new URL(url).searchParams.get("s")
-      return s && /^\d+$/.test(s) ? `/1pondo/series/${s}` : ""
+      const sp = new URL(url).searchParams
+      const id = sp.get("sr") || sp.get("s")
+      return id && /^\d+$/.test(id) ? `/1pondo/series/${id}` : ""
     },
   },
   {
@@ -30070,7 +30071,7 @@ const onePondoRules = [
     source: ["/list"],
     target: (_params, url) => {
       const sp = new URL(url).searchParams
-      if (sp.get("s")) {
+      if (sp.get("sr") || sp.get("s")) {
         return ""
       }
       const o = sp.get("o")
@@ -30078,6 +30079,18 @@ const onePondoRules = [
         ? `/1pondo/movies/${o}`
         : "/1pondo/movies"
     },
+  },
+  {
+    title: "週間人気動画",
+    docs: "https://docs.rsshub.app/routes/multimedia#1pondo",
+    source: ["/ranking"],
+    target: "/1pondo/movies/weekly",
+  },
+  {
+    title: "月間人気動画",
+    docs: "https://docs.rsshub.app/routes/multimedia#1pondo",
+    source: ["/ranking"],
+    target: "/1pondo/movies/monthly",
   },
 ]
 
@@ -30467,6 +30480,15 @@ const heyzoRules = [
     target: (params) => {
       const m = params.page?.match(/^category_(\d+)_\d+(?:\.html?)?$/i)
       return m ? `/heyzo/category/${m[1]}` : ""
+    },
+  },
+  {
+    title: "系列作品",
+    docs: "https://docs.rsshub.app/routes/multimedia#heyzo",
+    source: ["/listpages/:page"],
+    target: (params) => {
+      const m = params.page?.match(/^series_(\d+)_\d+(?:\.html?)?$/i)
+      return m ? `/heyzo/series/${m[1]}` : ""
     },
   },
 ]
