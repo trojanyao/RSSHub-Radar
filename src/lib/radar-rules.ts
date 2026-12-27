@@ -29909,6 +29909,20 @@ const fanzaFilters = ["label", "maker", "actress", "series", "genre"]
 
 rules["dmm.co.jp"] = {
   _name: "FANZA",
+  www: [
+    {
+      title: "FANZA 通販",
+      docs: "https://docs.rsshub.app/",
+      source: ["/mono/dvd/-/list/*", "/mono/dvd/"],
+      target: (_params, url) => {
+        const match = /\/article=([a-z]+)\/id=(\d+)/i.exec(url)
+        if (match) {
+          return `/fanza/mono/dvd/${match[1].toLowerCase()}/${match[2]}`
+        }
+        return "/fanza/mono/dvd"
+      },
+    },
+  ],
   video: [
     {
       title: "当前页面订阅",
