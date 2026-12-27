@@ -29975,6 +29975,15 @@ rules["caribbeancom.com"] = {
           ? `/caribbeancom/actor/${params.id}`
           : "",
     },
+    {
+      title: "系列作品",
+      docs: "https://docs.rsshub.app/routes/multimedia#caribbeancom",
+      source: ["/series/:id/*", "/series/:id"],
+      target: (params) =>
+        params.id && /^\d+$/.test(params.id)
+          ? `/caribbeancom/series/${params.id}`
+          : "",
+    },
   ],
   en: [
     {
@@ -30001,6 +30010,15 @@ rules["caribbeancom.com"] = {
       target: (params) =>
         params.id && /^\d+$/.test(params.id)
           ? `/caribbeancom/actor/${params.id}`
+          : "",
+    },
+    {
+      title: "系列作品",
+      docs: "https://docs.rsshub.app/routes/multimedia#caribbeancom",
+      source: ["/eng/series/:id/*", "/eng/series/:id"],
+      target: (params) =>
+        params.id && /^\d+$/.test(params.id)
+          ? `/caribbeancom/series/${params.id}`
           : "",
     },
   ],
