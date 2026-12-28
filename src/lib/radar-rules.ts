@@ -30578,8 +30578,62 @@ const pacopacomamaRules = [
   {
     title: "最新作品",
     docs: "https://docs.rsshub.app/routes/multimedia#pacopacomama",
-    source: ["/", "/list"],
+    source: ["/", "/newmovie"],
     target: "/pacopacomama/movies",
+  },
+  {
+    title: "关键词搜索",
+    docs: "https://docs.rsshub.app/routes/multimedia#pacopacomama",
+    source: ["/search", "/list"],
+    target: (_params, url) => {
+      const s = new URL(url).searchParams.get("s")?.trim()
+      return s ? `/pacopacomama/search/${encodeURIComponent(s)}` : ""
+    },
+  },
+  {
+    title: "系列作品",
+    docs: "https://docs.rsshub.app/routes/multimedia#pacopacomama",
+    source: ["/search", "/list"],
+    target: (_params, url) => {
+      const sr = new URL(url).searchParams.get("sr")?.trim()
+      return sr && /^\d+$/.test(sr) ? `/pacopacomama/series/${sr}` : ""
+    },
+  },
+  {
+    title: "女优作品",
+    docs: "https://docs.rsshub.app/routes/multimedia#pacopacomama",
+    source: ["/search", "/list"],
+    target: (_params, url) => {
+      const a = new URL(url).searchParams.get("a")?.trim()
+      return a && /^\d+$/.test(a) ? `/pacopacomama/actress/${a}` : ""
+    },
+  },
+  {
+    title: "作品列表",
+    docs: "https://docs.rsshub.app/routes/multimedia#pacopacomama",
+    source: ["/list"],
+    target: (_params, url) => {
+      const sp = new URL(url).searchParams
+      if (sp.get("s") || sp.get("sr") || sp.get("a")) {
+        return ""
+      }
+      const o = sp.get("o")
+      return o && ["newest", "weekly", "monthly"].includes(o)
+        ? `/pacopacomama/movies/${o}`
+        : "/pacopacomama/movies"
+    },
+  },
+  {
+    title: "週間人気動画",
+    docs: "https://docs.rsshub.app/routes/multimedia#pacopacomama",
+    source: ["/ranking"],
+    target: "/pacopacomama/movies/weekly",
+  },
+  {
+    title: "月間人気動画",
+    docs: "https://docs.rsshub.app/routes/multimedia#pacopacomama",
+    source: ["/ranking"],
+    target: "/pacopacomama/movies/monthly",
   },
 ]
 
