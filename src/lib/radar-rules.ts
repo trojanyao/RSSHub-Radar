@@ -29911,7 +29911,7 @@ rules["dmm.co.jp"] = {
   _name: "FANZA",
   www: [
     {
-      title: "FANZA 通販",
+      title: "通販",
       docs: "https://docs.rsshub.app/",
       source: ["/mono/dvd/-/list/*", "/mono/dvd/"],
       target: (_params, url) => {
@@ -29925,7 +29925,7 @@ rules["dmm.co.jp"] = {
   ],
   video: [
     {
-      title: "当前页面订阅",
+      title: "视频列表",
       docs: "https://docs.rsshub.app/",
       source: ["/:floor/list", "/:floor"],
       target: (params, url) => {

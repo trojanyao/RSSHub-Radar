@@ -26,29 +26,73 @@ export function parseRules(rules: string, forceJSON?: boolean) {
           (item) => item && typeof item === "object" && "source" in item,
         )
       ) {
-        const normalizeRuleKey = (item) => {
-          const sources = (
-            Array.isArray(item?.source)
-              ? item.source
-              : typeof item?.source === "string"
-                ? [item.source]
-                : []
+        const normalizeSources = (source): string[] =>
+          (Array.isArray(source)
+            ? source
+            : typeof source === "string"
+              ? [source]
+              : []
           ).map((s) =>
             typeof s === "string" && s.length > 1 ? s.replace(/\/$/, "") : s,
           )
-          return JSON.stringify([
-            sources,
+        const normalizeRuleKey = (item) =>
+          JSON.stringify([
+            normalizeSources(item?.source),
             typeof item?.target === "string" ? item.target : null,
           ])
-        }
         const merged = [...objValue]
         const existingKeys = new Set(objValue.map(normalizeRuleKey))
-        for (const item of srcValue) {
-          const key = normalizeRuleKey(item)
-          if (!existingKeys.has(key)) {
-            existingKeys.add(key)
-            merged.push(item)
+        const existingSourceTargets = new Set<string>()
+        const existingFnSingleSources = new Set<string>()
+        const existingFnSourceSets = new Set<string>()
+        for (const item of objValue) {
+          const itemSources = normalizeSources(item?.source)
+          if (typeof item?.target === "string") {
+            for (const s of itemSources) {
+              existingSourceTargets.add(JSON.stringify([s, item.target]))
+            }
+          } else if (typeof item?.target === "function") {
+            const hasNonRoot = itemSources.some((s) => s !== "/")
+            if (hasNonRoot) {
+              existingFnSourceSets.add(JSON.stringify(itemSources))
+            }
+            for (const s of itemSources) {
+              if (s !== "/") {
+                existingFnSingleSources.add(s)
+              }
+            }
           }
+        }
+        for (const item of srcValue) {
+          const itemSources = normalizeSources(item?.source)
+          const key = normalizeRuleKey(item)
+          if (
+            existingKeys.has(key) ||
+            existingFnSourceSets.has(JSON.stringify(itemSources))
+          ) {
+            continue
+          }
+          const filteredSources = itemSources.filter((s) => {
+            if (
+              typeof item?.target === "string" &&
+              existingSourceTargets.has(JSON.stringify([s, item.target]))
+            ) {
+              return false
+            }
+            if (s !== "/" && existingFnSingleSources.has(s)) {
+              return false
+            }
+            return true
+          })
+          if (itemSources.length > 0 && filteredSources.length === 0) {
+            continue
+          }
+          existingKeys.add(key)
+          merged.push(
+            filteredSources.length === itemSources.length
+              ? item
+              : { ...item, source: filteredSources },
+          )
         }
         return merged
       }
