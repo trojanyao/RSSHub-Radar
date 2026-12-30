@@ -30761,4 +30761,60 @@ rules["waap.co.jp"] = {
   ],
 }
 
+const nanairoLangs = new Set([
+  "ja",
+  "en",
+  "ko",
+  "th",
+  "vi",
+  "fr",
+  "zh-hans",
+  "zh-hant",
+])
+
+rules["nanairo.co"] = {
+  _name: "nanairo",
+  ".": [
+    {
+      title: "视频列表",
+      docs: "https://docs.rsshub.app/routes/multimedia#nanairo",
+      source: ["/", "/:lang", "/:lang/videos"],
+      target: (params, url) => {
+        if (params.lang && !nanairoLangs.has(params.lang.toLowerCase())) {
+          return ""
+        }
+        const orderBy = new URL(url).searchParams.get("orderBy")?.trim()
+        if (orderBy === "newest" || orderBy === "trend") {
+          return `/nanairo/videos/${orderBy}`
+        }
+        return "/nanairo/videos"
+      },
+    },
+    {
+      title: "演员视频",
+      docs: "https://docs.rsshub.app/routes/multimedia#nanairo",
+      source: ["/:lang/casts/:id"],
+      target: (params) =>
+        params.lang &&
+        nanairoLangs.has(params.lang.toLowerCase()) &&
+        params.id &&
+        /^\d+$/.test(params.id)
+          ? `/nanairo/cast/${params.id}`
+          : "",
+    },
+    {
+      title: "厂牌视频",
+      docs: "https://docs.rsshub.app/routes/multimedia#nanairo",
+      source: ["/:lang/labels/:id"],
+      target: (params) =>
+        params.lang &&
+        nanairoLangs.has(params.lang.toLowerCase()) &&
+        params.id &&
+        /^\d+$/.test(params.id)
+          ? `/nanairo/label/${params.id}`
+          : "",
+    },
+  ],
+}
+
 export const defaultRules = rules
